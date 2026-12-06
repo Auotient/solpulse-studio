@@ -52,11 +52,12 @@ const AI_PATTERNS = [
 ];
 
 export function classifyNarrative(baseSymbol: string, quoteSymbol: string, pairName: string): NarrativeKey {
-  const base = baseSymbol.trim().toUpperCase();
-  const quote = quoteSymbol.trim().toUpperCase();
-  const combined = `${base} ${quote} ${pairName}`;
+  const base = baseSymbol.normalize('NFKC').trim().toUpperCase();
+  const quote = quoteSymbol.normalize('NFKC').trim().toUpperCase();
+  const combined = `${base} ${quote} ${pairName.normalize('NFKC')}`;
 
   if (STABLE_SET.has(base) && STABLE_SET.has(quote)) return 'stables';
+  if (base === quote && base.length >= 3) return 'stables';
   if (RWA_PATTERNS.some((re) => re.test(base) || re.test(quote))) {
     // Avoid misclassifying generic words ending in X unless it looks like tokenized equity/RWA
     if (/nvda|tsla|aapl|brk|spy|qqq|msft|goog|amzn|xaut|paxg|ondo|usdy|rwa|gold|silver|x$/i.test(base) || /nvda|tsla|aapl|brk|spy|qqq/i.test(quote)) {
